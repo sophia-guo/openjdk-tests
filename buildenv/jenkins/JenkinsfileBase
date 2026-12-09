@@ -814,6 +814,13 @@ def buildTest() {
 			env.NATIVE_TEST_LIBS = "$WORKSPACE/jdkbinary/openjdk-test-image/openj9"
 		}
 
+		// TEMPORARY: verify CUSTOMIZED_SDK_URL_CREDENTIAL_ID is a valid login for ci.adoptium.net (200 expected). Remove after testing.
+		if (params.CUSTOMIZED_SDK_URL_CREDENTIAL_ID) {
+			withCredentials([usernamePassword(credentialsId: "${params.CUSTOMIZED_SDK_URL_CREDENTIAL_ID}", usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+				sh 'curl -s -o /dev/null -w "%{http_code}\\n" --user "$USERNAME:$PASSWORD" "https://ci.adoptium.net/job/dependency_pipeline/lastSuccessfulBuild/artifact/jtreg/jtreg-8.2.1+1.tar.gz"'
+			}
+		}
+
 		if (!params.DYNAMIC_COMPILE) {
 			if(params.CUSTOMIZED_SDK_URL_CREDENTIAL_ID) {
 				withCredentials([usernamePassword(credentialsId: "${params.CUSTOMIZED_SDK_URL_CREDENTIAL_ID}",
